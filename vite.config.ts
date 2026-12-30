@@ -16,4 +16,4 @@ const api = (): Plugin => ({
   },
 })
 
-export default defineConfig({ plugins: [react(), api()], server: { port: 5178, strictPort: true, host: '127.0.0.1' } })
+export default defineConfig({ plugins: [react(), api()], server: { port: 5178, strictPort: true, host: '127.0.0.1', watch: { ignored: ['**/salida/**', '**/escritorio/**'] } } })
