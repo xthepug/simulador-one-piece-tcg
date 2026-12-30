@@ -1,0 +1,9 @@
+﻿id	estado	diferencia (simulador/oficial)	texto oficial
+EB04-060	revisar	coste 0/2	[Main] You may add 1 card from the top or bottom of your Life cards to your hand: Add up to 1 {Egghead} type Character card from your hand to the top of your Life cards face-up. Then, give up to 1 of your opponent's Characters −1000 power during this turn. || [Trigger] Draw 2 cards and trash 1 card from your hand.
+OP01-067	revisar	falta [Banish]	[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.) [DON!! x1] Give blue Events in your hand −1 cost.
+OP03-068	revisar	falta [Banish]	[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.) [On K.O.] If your Leader has the {Impel Down} type, add up to 1 DON!! card from your DON!! deck and rest it.
+OP04-014	revisar	falta [Banish]	[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.)
+OP11-020	revisar	falta [Counter]	[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if your opponent has a Character with 6000 power or more, up to 1 of your Leader or Character cards gains +1000 power during this turn. || [Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.
+P-071	revisar	falta [On K.O.]	[On K.O.] You may add this Character card to your hand.
+ST01-002	revisar	falta [When Attacking]	[DON!! x2] [When Attacking] Your opponent cannot activate a [Blocker] Character that has 5000 or more power during this battle. || [Trigger] Play this card.
+ST01-012	revisar	falta [When Attacking]	[Rush] (This card can attack on the turn in which it is played.) [DON!! x2] [When Attacking] Your opponent cannot activate [Blocker] during this battle.

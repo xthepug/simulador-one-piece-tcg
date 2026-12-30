@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Solo de este PC: la carpeta de OPTCGSim, tus partidas y tus registros importados
+local.config.json
+data/partidas.jsonl
+data/logs/

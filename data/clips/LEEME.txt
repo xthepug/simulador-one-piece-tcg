@@ -1,0 +1,8 @@
+Videos propios para la entrada de las SR y SEC (mp4 o webm).
+
+El nombre del archivo dice a quien pertenece:
+  OP13-012.mp4         solo esa carta
+  Monkey.D.Luffy.mp4   todas las SR y SEC de ese personaje que no tengan uno propio
+
+Consejos: de 2 a 5 segundos (se corta a los 10), 720p y menos de 5 MB.
+Si no hay video, sale el personaje de la ilustracion.

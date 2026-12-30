@@ -1,0 +1,25 @@
+{
+  "name": "optcg-privado",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "online": "vite build && node server/online.ts",
+    "test": "node --test \"engine/*.test.ts\" \"server/*.test.ts\" \"web/*.test.ts\"",
+    "simulate": "node engine/simulate.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
