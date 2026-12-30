@@ -27,7 +27,7 @@ Los mazos y las estadísticas de cada aplicación se guardan en su aparato y no 
 
 ## Crear las aplicaciones
 
-- **Windows:** `cd escritorio`, `npm install` y `npm run exe`.
+- **Windows:** `cd escritorio`, `npm install` y `npm run exe`. La carpeta del proyecto tiene que tener una ruta corta, como `C:\optcg`: con una muy larga, el instalador falla.
 - **Android:** `npx vite build` y `node tools/apk.ts <JDK 21> <build-tools 36> <platforms/android-36>`. La primera vez crea la firma en `android/firma/`, que no se sube: guárdala, porque sin ella los móviles no aceptan una versión nueva encima de la anterior.
 
 Los archivos salen en `salida/`.
