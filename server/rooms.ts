@@ -15,6 +15,9 @@ const MAX_ROOMS = 200, MAX_BYTES = 20_000, WAITING_MS = 30_000, IDLE_MS = 30 * 6
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // sin I, O, 0 ni 1
 const PUBLIC = ['play', 'activate', 'attack', 'block', 'counter']
 
+/** Las aplicaciones de Windows y Android juegan en el PC de otro: su pagina no viene de este servidor. */
+const APPS = /^http:\/\/(simulador\.localhost|(127\.0\.0\.1|localhost):\d+)$/
+
 class Refused extends Error { code: number; constructor(code: number, message: string) { super(message); this.code = code } }
 
 /** El mazo llega del navegador: se comprueba entero antes de usarlo. */
@@ -77,6 +80,11 @@ export function roomApi(db: CardDb, pollMs = 25_000) {
 
   return async (req: IncomingMessage, res: ServerResponse) => {
     const send = (code: number, body: unknown) => { if (res.destroyed) return; res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(body)) }
+    const from = req.headers.origin ?? ''
+    if (APPS.test(from)) {
+      res.setHeader('Access-Control-Allow-Origin', from); res.setHeader('Vary', 'Origin')
+      if (req.method === 'OPTIONS') { res.setHeader('Access-Control-Allow-Headers', 'x-token, content-type'); res.setHeader('Access-Control-Max-Age', '600'); res.statusCode = 204; return void res.end() }
+    }
     try {
       sweep()
       const url = new URL(req.url ?? '/', 'http://x'), [id = '', what = ''] = url.pathname.split('/').filter(Boolean), post = req.method === 'POST'

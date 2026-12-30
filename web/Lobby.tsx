@@ -5,14 +5,16 @@ import type { Action, CardDb, Deck } from '../engine/types.ts'
 import { HIDDEN } from '../engine/view.ts'
 import type { RoomInfo, RoomView } from '../server/rooms.ts'
 import { Board } from './Board.tsx'
+import { guest } from './decks.ts'
 import { savedName } from './names.ts'
+import { phone, saveServer, savedServer, serverUrl } from './server.ts'
 
 /** "deck" y "main": el nombre y las cartas de tu mazo, para las estadisticas. */
 interface Seat { id: string; token: string; deck?: string; main?: string[] }
 class Failed extends Error { code: number; constructor(code: number, message: string) { super(message); this.code = code } }
 
 async function call<T>(path: string, o: { body?: unknown; token?: string; signal?: AbortSignal } = {}): Promise<T> {
-  const r = await fetch(`/api/rooms${path}`, { method: o.body ? 'POST' : 'GET', headers: o.token ? { 'x-token': o.token } : {}, body: o.body ? JSON.stringify(o.body) : undefined, signal: o.signal }).catch(() => { throw new Failed(0, 'No hay conexión con el servidor') })
+  const r = await fetch(`${savedServer()}/api/rooms${path}`, { method: o.body ? 'POST' : 'GET', headers: o.token ? { 'x-token': o.token } : {}, body: o.body ? JSON.stringify(o.body) : undefined, signal: o.signal }).catch(() => { throw new Failed(0, 'No hay conexión con el servidor') })
   const data = await r.json().catch(() => ({})) as T & { error?: string }
   if (!r.ok) throw new Failed(r.status, data.error ?? `Error ${r.status}`)
   return data
@@ -33,6 +35,11 @@ export function Lobby({ db, decks, onExit }: { db: CardDb; decks: { key: string;
   const [entering, setEntering] = useState<string>() // sala privada a falta del codigo
   const [code, setCode] = useState('')
   const [error, setError] = useState(''), [offline, setOffline] = useState(false), [busy, setBusy] = useState(false)
+
+  const [host, setHost] = useState(savedServer), [typed, setTyped] = useState(host), lost = phone() && !host // sin direccion no hay donde buscar
+  const [mine, setMine] = useState<string[]>([])
+  useEffect(() => { if (!guest() && !import.meta.env.DEV) fetch('/api/direcciones').then((r) => r.json()).then(setMine, () => {}) }, [])
+  const connect = (s: string) => { saveServer(s); setHost(s); setTyped(s); setRooms(undefined); setError('') }
 
   const take = (v: RoomView) => setView((old) => (old?.id === v.id && old.version > v.version ? old : v))
   const quit = (s: Seat) => { dropSeat(s); setSeat(undefined); setView(undefined); setOffline(false) }
@@ -58,11 +65,12 @@ export function Lobby({ db, decks, onExit }: { db: CardDb; decks: { key: string;
   }, [seat])
   // Fuera: refresca la lista.
   useEffect(() => {
-    if (seat) return
-    const load = () => call<RoomInfo[]>('/').then((r) => { setRooms(r); setOffline(false) }, () => setOffline(true))
+    if (seat || lost) return
+    let on = true // la respuesta del servidor anterior ya no vale
+    const load = () => call<RoomInfo[]>('/').then((r) => { if (on) { setRooms(r); setOffline(false) } }, () => { if (on) setOffline(true) })
     void load(); const t = setInterval(load, 3000)
-    return () => clearInterval(t)
-  }, [seat])
+    return () => { on = false; clearInterval(t) }
+  }, [seat, host])
 
   const enter = async (path: string, extra: object) => {
     setBusy(true); setError('')
@@ -90,11 +98,17 @@ export function Lobby({ db, decks, onExit }: { db: CardDb; decks: { key: string;
       <button onClick={() => void leave()}>Cerrar la sala</button>
     </main>
   )
-  const ready = !!deck && !!name && !busy // sin nombre, las estadisticas te mezclarian con otros
+  const ready = !!deck && !!name && !busy && !lost // sin nombre, las estadisticas te mezclarian con otros
   return (
     <main className="menu lobby">
       <h1>Jugar online</h1>
       <p>{name ? <>Juegas como <b>{name}</b>.</> : 'No has puesto nombre.'} Se cambia en el menú principal.</p>
+      {(!guest() || phone()) && <form className="server" onSubmit={(e) => { e.preventDefault(); const u = serverUrl(typed); if (u) connect(u); else setError('Esa dirección no vale. Tiene que ser como 192.168.1.5') }}>
+        <label>{phone() ? 'Dirección del PC de la partida' : '¿Juegas en el PC de tu rival? Escribe su dirección'}<input value={typed} placeholder="192.168.1.5" inputMode="url" autoCapitalize="none" autoComplete="off" onChange={(e) => setTyped(e.target.value)} /></label>
+        <button disabled={!typed.trim() || serverUrl(typed) === host}>Conectar</button>{host && !phone() && <button type="button" onClick={() => connect('')}>Usar este PC</button>}
+        {phone() && <p>Sale en la aplicación de Windows, en «Jugar online». Los dos tenéis que estar en la misma red.</p>}
+        {!host && mine.length > 0 && <p>La dirección de este PC, para tu rival: <b>{mine.join(' o ')}</b></p>}
+      </form>}
       <label>Tu mazo<select value={pick} onChange={(e) => setPick(e.target.value)}>{decks.map((d) => <option key={d.key} value={d.key}>{d.title}</option>)}</select></label>
       <div className="buttons">
         <button className="primary" disabled={!ready} onClick={() => void enter('/', { locked: false })}>Crear sala pública</button>
@@ -102,7 +116,7 @@ export function Lobby({ db, decks, onExit }: { db: CardDb; decks: { key: string;
       </div>
       <section aria-label="Salas abiertas">
         <h2>Salas abiertas</h2>
-        {!rooms ? <p className="empty">Cargando…</p> : !rooms.length ? <p className="empty">No hay ninguna. Crea una y espera a tu rival.</p> : <ul className="rooms">{rooms.map((r) => (
+        {lost ? <p className="empty">Escribe la dirección del PC para ver sus salas.</p> : !rooms ? <p className="empty">Cargando…</p> : !rooms.length ? <p className="empty">No hay ninguna. Crea una y espera a tu rival.</p> : <ul className="rooms">{rooms.map((r) => (
           <li key={r.id}>
             <span><b>{r.host}</b><small>{r.locked ? '🔒 Privada' : 'Pública'}</small></span>
             {entering === r.id
@@ -112,7 +126,7 @@ export function Lobby({ db, decks, onExit }: { db: CardDb; decks: { key: string;
         ))}</ul>}
       </section>
       {(error || offline) && <p role="alert" className="error">{error || 'Sin conexión con el servidor. Reintentando…'}</p>}
-      {import.meta.env.DEV && <p className="empty">Aquí solo se ven salas de este PC. Para jugar con otros, abre el juego con «npm run online».</p>}
+      {import.meta.env.DEV && !host && <p className="empty">Aquí solo se ven salas de este PC. Para jugar con otros, abre el juego con «npm run online».</p>}
       <button onClick={onExit}>Volver</button>
     </main>
   )

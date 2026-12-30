@@ -1,0 +1,77 @@
+{
+  "name": "simulador-one-piece-tcg",
+  "productName": "Simulador One Piece TCG",
+  "description": "Simulador privado de One Piece TCG",
+  "author": "xthepug",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "exe": "cd .. && vite build && vite build --ssr server/online.ts --outDir escritorio/server && cd escritorio && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.xthepug.simuladoroptcg",
+    "directories": {
+      "output": "../salida"
+    },
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "main.js",
+      "server/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist",
+        "to": "app/dist"
+      },
+      {
+        "from": "../web/tapetes",
+        "to": "app/web/tapetes"
+      },
+      {
+        "from": "../data/cards.json",
+        "to": "app/data/cards.json"
+      },
+      {
+        "from": "../data/decks",
+        "to": "app/data/decks"
+      },
+      {
+        "from": "../data/mazos",
+        "to": "app/data/mazos",
+        "filter": [
+          "*.deck"
+        ]
+      },
+      {
+        "from": "../data/artes",
+        "to": "app/data/artes"
+      },
+      {
+        "from": "../data/imagenes",
+        "to": "app/data/imagenes"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Simulador-One-Piece-TCG-${version}.exe",
+      "icon": "icono.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    }
+  },
+  "type": "module",
+  "main": "main.js"
+}

@@ -1,5 +1,9 @@
 node_modules/
 dist/
+salida/
+escritorio/server/
+# Firma del .apk: guardala, sin ella no se puede actualizar la aplicacion
+android/firma/
 # Solo de este PC: la carpeta de OPTCGSim, tus partidas y tus registros importados
 local.config.json
 data/partidas.jsonl

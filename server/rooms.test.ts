@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
@@ -44,4 +45,12 @@ test('solo juega quien toca, una vez por pregunta; el nombre llega al rival y ab
 })
 test('no acepta mazos falsos', async () => {
   for (const bad of [undefined, {}, { leader: 'constructor', main: deck.main }, { leader: deck.main[0], main: deck.main }, { ...deck, leader: `${deck.leader}_p1/../x` }, { ...deck, main: deck.main.slice(1) }, { ...deck, main: Array(50).fill(deck.main[0]) }]) assert.equal((await call('/', { deck: bad })).code, 400)
+})
+
+test('las aplicaciones pueden entrar en salas de otro PC, y las webs ajenas no', async () => {
+  const server = createServer(roomApi(db)).listen(0, '127.0.0.1'); await once(server, 'listening')
+  const at = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, allowed = async (origin: string, method: string) => (await fetch(at, { method, headers: { origin } })).headers.get('access-control-allow-origin')
+  for (const ok of ['http://simulador.localhost', 'http://127.0.0.1:5180']) for (const m of ['GET', 'OPTIONS']) assert.equal(await allowed(ok, m), ok)
+  for (const bad of ['https://otra.web', 'http://simulador.localhost.otra.web', 'http://127.0.0.1.otra.web:80']) assert.equal(await allowed(bad, 'GET'), null)
+  server.close()
 })

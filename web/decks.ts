@@ -2,6 +2,7 @@
 import { readList, toDeck } from '../engine/decklist.ts'
 import { deckErrors, expandDeck } from '../engine/engine.ts'
 import { type CardDb, type Deck, baseId } from '../engine/types.ts'
+import { phone } from './server.ts'
 import { COLOR } from './texts.ts'
 
 export interface Saved { name: string; text: string }
@@ -19,7 +20,13 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok) throw new Error(data.error ?? `Error ${r.status}`)
   return data
 }
-export const loadDecks = async () => (guest() ? Object.entries(mine()).map(([name, text]): Saved => ({ name, text })) : api<Saved[]>(''))
+/** La aplicacion de Android empieza con los mazos propios que trae el proyecto. */
+async function firstDecks() {
+  if (!phone() || localStorage.getItem(KEY) !== null) return
+  const files = Object.entries(import.meta.glob<string>('../data/mazos/*.deck', { query: '?raw', import: 'default' }))
+  keep(Object.fromEntries(await Promise.all(files.map(async ([path, load]) => [path.split('/').at(-1)!.slice(0, -5), await load()]))))
+}
+export const loadDecks = async () => (await firstDecks(), guest() ? Object.entries(mine()).map(([name, text]): Saved => ({ name, text })) : api<Saved[]>(''))
 export const simDecks = async () => (guest() ? [] : api<Saved[]>('optcgsim'))
 export const saveDeck = async (name: string, text: string) => (guest() ? keep({ ...mine(), [name]: text }) : api(encodeURIComponent(name), { method: 'PUT', body: text }))
 export const deleteDeck = async (name: string) => { if (!guest()) return api(encodeURIComponent(name), { method: 'DELETE' }); const { [name]: _, ...rest } = mine(); keep(rest) }

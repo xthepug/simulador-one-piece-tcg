@@ -26,6 +26,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
 .rooms small { color: var(--dim); }
 .rooms form { display: flex; gap: 6px; }
 .rooms input { width: 110px; letter-spacing: .08em; }
+.server { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; } .server label { flex: 1 1 220px; } .server p { width: 100%; font-size: 14px; color: var(--dim); } .server b { color: var(--text); user-select: all; }
 .menu > p { color: var(--dim); }
 .menu label { display: grid; gap: 5px; }
 .error { color: #ffb3a3 !important; white-space: pre-line; }
@@ -357,7 +358,7 @@ dialog label.check { display: flex; align-items: center; gap: 8px; }
 .trend .axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 12px; color: var(--dim); }
 .trend figcaption { grid-column: 2; color: var(--dim); font-size: 13px; }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 501px) {
   .split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .split nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); } .split nav button { flex: none; max-width: 220px; }
   :root { --side: 0px; --h: min(calc((100vh - 330px) / 6), calc((100vw - 70px) / 7.5)); }
   .table { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 270px; }
@@ -378,6 +379,26 @@ dialog label.check { display: flex; align-items: center; gap: 8px; }
   .filters { padding: 8px 10px; gap: 6px; }
   .build { padding: 8px 10px; gap: 7px; }
   .build .info, .curve { display: none; }
+}
+/* Movil tumbado: el tablero ocupa el alto y al lado queda lo justo. */
+@media (max-height: 500px) {
+  :root { --side: clamp(210px, 29vw, 300px); --h: min(calc((100vh - 52px) / 6), calc((100vw - var(--side) - 90px) / 7.5)); }
+  .mat { padding: 3px 6px; } .side { gap: 3px; } .field { gap: 4px 6px; padding: 4px; }
+  .name-tag { width: 22px; font-size: 12px; line-height: 20px; right: calc(100% + 3px); }
+  aside { grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; padding: 6px 8px; } .table .log { display: none; }
+  .prompt { min-height: 0; max-height: 38vh; overflow-y: auto; gap: 3px; font-size: 13px; } .prompt h2 { font-size: 15px; }
+  .preview { grid-template: minmax(0, 1fr) / 42% minmax(0, 1fr); gap: 6px; } .card-text { font-size: 12px; } .card-text h3 { font-size: 13px; }
+  .tabs { gap: 4px; } .card-side .tabs button { font-size: 12px; } .tools { gap: 4px; } .tools button { padding: 6px 7px; font-size: 12px; }
+  .hand-row.mine { grid-template-columns: minmax(0, 1fr) 190px; gap: 6px; }
+  .ask { padding: 5px 6px; gap: 4px; font-size: 12px; } .ask button { padding: 7px 8px; font-size: 14px; }
+  .tag { font-size: 9px; padding: 0 4px; bottom: 1px; } .tag b { font-size: 10px; } .hint { font-size: 10px; }
+  .power, .cost, .don { font-size: 11px; padding: 0 3px; } .status { font-size: 9px; }
+  .overlay { padding: 8px 12px 10px; gap: 6px; max-height: 96%; --h: 32vh; } .overlay h2 { font-size: 14px; }
+  .menu, .menu.lobby { margin: 4vh auto; }
+  .editor { grid-template-columns: minmax(0, 1fr) 300px; } .filters { padding: 6px 8px; gap: 5px; } .filters input[type=search] { flex-basis: 150px; } .found { padding: 0 8px 4px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); } .arts { padding: 5px 8px; } .arts .tile { flex-basis: 46px; }
+  .build { padding: 6px 8px; gap: 6px; overflow-y: auto; } .build .curve { display: none; } .build .info { max-height: none; } .build .lines { flex: 1 0 130px; }
+  .stats > header { padding: 6px 12px; } .stats h1 { font-size: 18px; } .split { grid-template-columns: 180px minmax(0, 1fr); } .split nav { padding: 8px; }
 }
 @media (max-width: 600px) { .preview { grid-template-columns: minmax(0, 1fr); } .preview img { display: none; } }
 @media (prefers-reduced-motion: reduce) { .card, .don-card, .field { transition: none; } .don-card, .arrow .shaft { animation: none; } }

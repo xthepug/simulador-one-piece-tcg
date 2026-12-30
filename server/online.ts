@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { db } from '../engine/load.ts'
 import { deckApi } from './decks.ts'
-import { assetsDir, cardImages } from './images.ts'
+import { cardImages, simDecksDir } from './images.ts'
 import { matchApi } from './matches.ts'
 import { roomApi } from './rooms.ts'
 
@@ -21,16 +21,18 @@ const add = (url: string, file: string) => { const zip = !['.jpg', '.mp4', '.web
 const addAll = (url: string, dir: string) => { for (const f of readdirSync(dir)) add(`${url}/${f}`, join(dir, f)) }
 add('/', join(root, 'dist', 'index.html')); addAll('/assets', join(root, 'dist', 'assets')); addAll('/web/tapetes', join(root, 'web', 'tapetes')); add('/data/cards.json', join(root, 'data', 'cards.json'))
 
-const assets = assetsDir(new URL('../local.config.json', import.meta.url)), decks = deckApi(join(root, 'data', 'mazos'), join(assets, '..', '..', 'Decks'))
-const matches = matchApi(join(root, 'data', 'partidas.jsonl'))
+/** Donde se guardan tus mazos y partidas; la aplicacion de Windows usa la carpeta de datos del usuario. */
+const own = process.env.OPTCG_DATOS ?? join(root, 'data')
+const decks = deckApi(join(own, 'mazos'), simDecksDir(new URL('../local.config.json', import.meta.url))), matches = matchApi(join(own, 'partidas.jsonl'))
+const lan = () => (HOST === '0.0.0.0' ? Object.values(networkInterfaces()).flat().filter((x) => x?.family === 'IPv4' && !x.internal).map((x) => `http://${x!.address}:${PORT}`) : [])
 /** Tus mazos y partidas son solo para este PC: tampoco valen peticiones que llegan a traves de un tunel. */
 const fromHere = (req: IncomingMessage) => /^(::ffff:)?127\.0\.0\.1$|^::1$/.test(req.socket.remoteAddress ?? '') && !req.headers['x-forwarded-for']
 const routes: [string, (req: IncomingMessage, res: ServerResponse) => unknown][] = [
-  ['/api/rooms', roomApi(db)], ['/img', cardImages(assets, join(root, 'data', 'artes'))],
-  ...([['/api/decks', decks], ['/api/matches', matches]] as const).map(([path, api]): [string, typeof decks] => [path, async (req, res) => { if (fromHere(req)) return api(req, res); res.statusCode = 403; res.end('{"error":"Solo desde el PC del anfitrión"}') }]),
+  ['/api/rooms', roomApi(db)], ['/img', cardImages(join(root, 'data'))],
+  ...([['/api/decks', decks], ['/api/matches', matches], ['/api/direcciones', async (_, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(lan())) }]] satisfies [string, typeof decks][] as [string, typeof decks][]).map(([path, api]): [string, typeof decks] => [path, async (req, res) => { if (fromHere(req)) return api(req, res); res.statusCode = 403; res.end('{"error":"Solo desde el PC del anfitrión"}') }]),
 ]
 
-createServer((req, res) => {
+export const server = createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   const url = req.url ?? '/', path = url.split('?')[0], route = routes.find(([p]) => path === p || path.startsWith(`${p}/`))
   if (route) { const rest = url.slice(route[0].length); req.url = rest.startsWith('/') ? rest : `/${rest}`; return void route[1](req, res) }
@@ -40,6 +42,6 @@ createServer((req, res) => {
   if (f.zip) res.setHeader('Content-Encoding', 'gzip')
   res.end(f.data)
 }).listen(PORT, HOST, () => {
-  const lan = HOST === '0.0.0.0' ? Object.values(networkInterfaces()).flat().filter((x) => x?.family === 'IPv4' && !x.internal).map((x) => `  http://${x!.address}:${PORT}`) : []
-  console.log(`Juego abierto. En este PC:\n  http://localhost:${PORT}\n${lan.length ? `Para tu rival, en tu misma red o VPN (prueba en orden):\n${lan.join('\n')}\n` : ''}Cierra esta ventana para apagarlo.`)
+  const at = lan().map((x) => `  ${x}`)
+  console.log(`Juego abierto. En este PC:\n  http://localhost:${PORT}\n${at.length ? `Para tu rival, en tu misma red o VPN (prueba en orden):\n${at.join('\n')}\n` : ''}Cierra esta ventana para apagarlo.`)
 })
